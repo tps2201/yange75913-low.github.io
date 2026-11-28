@@ -454,11 +454,78 @@ footer strong{color:var(--lavender);}
 .c-bl{bottom:0;left:0;transform:scaleY(-1);}
 .c-br{bottom:0;right:0;transform:scale(-1);}
 
-/* ── RESPONSIVE ── */
-@media(max-width:720px){
-  nav ul{gap:1.2rem;}
-  .about-grid,.contact-grid{grid-template-columns:1fr;}
-  .glitch-name{font-size:2rem;}
+/* ── HAMBURGER BUTTON ── */
+.hamburger{
+  display:none;flex-direction:column;gap:5px;
+  background:none;border:none;cursor:none;padding:4px;z-index:1100;
+}
+.hamburger span{
+  display:block;width:24px;height:2px;
+  background:var(--lavender);border-radius:2px;
+  transition:all .35s ease;transform-origin:center;
+}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+/* ── MOBILE NAV DRAWER ── */
+@media(max-width:768px){
+  .hamburger{display:flex;}
+  .nav-status{display:none;}
+
+  nav ul{
+    position:fixed;top:0;right:-100%;width:70%;max-width:280px;height:100vh;
+    flex-direction:column;gap:0;
+    background:rgba(5,5,15,0.97);
+    backdrop-filter:blur(20px);
+    border-left:1px solid var(--card-border);
+    padding:5rem 2rem 2rem;
+    transition:right .35s ease;
+    z-index:1050;
+  }
+  nav ul.open{right:0;}
+  nav ul li{border-bottom:1px solid var(--card-border);}
+  nav ul a{
+    display:block;padding:1rem 0;font-size:.9rem;
+    letter-spacing:3px;
+  }
+}
+
+/* ── TABLET & BELOW ── */
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+  .skills-grid{grid-template-columns:repeat(2,1fr);}
+  .projects-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  nav{padding:.9rem 1.2rem;}
+  .logo{font-size:1rem;}
+
+  #hero{padding:5rem 1.2rem 3rem;}
+  .glitch-name{font-size:clamp(1.6rem,10vw,2.4rem);letter-spacing:2px;}
+  .hero-codename{font-size:.7rem;letter-spacing:3px;}
+  .hero-bio{font-size:.82rem;}
+  .btn{padding:.65rem 1.4rem;font-size:.7rem;}
+
+  .section-wrap{padding:3.5rem 1.2rem;}
+  .section-title{font-size:1.5rem;}
+
+  .skills-grid{grid-template-columns:1fr;}
+  .projects-grid{grid-template-columns:1fr;}
+
+  .about-grid{gap:1.5rem;}
+  .info-row{padding:.6rem .85rem;}
+
+  .contact-wrapper,.contact-grid{gap:1.5rem;}
+  .contact-info p{font-size:.82rem;}
+
+  .corner-deco{display:none;}
+
+  footer{padding:1.5rem 1rem;font-size:.7rem;}
+  .footer-kanji{font-size:1.4rem;letter-spacing:6px;}
 }
 </style>
 </head>
@@ -486,13 +553,16 @@ footer strong{color:var(--lavender);}
     <span class="logo-shuriken">✦</span>
     LYK.EXE
   </div>
-  <ul>
-    <li><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="https://github.com/yange75913-low" target="_blank" style="color:var(--lavender);letter-spacing:1px;">⌥ GitHub</a></li>
+  <ul id="nav-menu">
+    <li><a href="#about" onclick="closeMenu()">About</a></li>
+    <li><a href="#skills" onclick="closeMenu()">Skills</a></li>
+    <li><a href="#projects" onclick="closeMenu()">Projects</a></li>
+    <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
+    <li><a href="https://github.com/yange75913-low" target="_blank" style="color:var(--lavender);letter-spacing:1px;" onclick="closeMenu()">⌥ GitHub</a></li>
   </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
   <div class="nav-status">◉ ONLINE</div>
 </nav>
 
@@ -811,7 +881,34 @@ function handleSubmit(e) {
   }, 3000);
 }
 
-// ── SKILL CARD CLICK RIPPLE ──
+// ── HAMBURGER MENU ──
+function toggleMenu(){
+  const menu = document.getElementById('nav-menu');
+  const btn = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+function closeMenu(){
+  document.getElementById('nav-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+// Close menu when clicking outside
+document.addEventListener('click', e => {
+  const menu = document.getElementById('nav-menu');
+  const btn = document.getElementById('hamburger');
+  if(!menu.contains(e.target) && !btn.contains(e.target)){
+    menu.classList.remove('open');
+    btn.classList.remove('open');
+  }
+});
+// Disable custom cursor on touch devices
+if('ontouchstart' in window){
+  document.getElementById('cursor').style.display='none';
+  document.getElementById('cursor-trail').style.display='none';
+  document.body.style.cursor='auto';
+  document.querySelectorAll('a,button').forEach(el=>el.style.cursor='auto');
+}
+
 document.querySelectorAll('.skill-card').forEach(card => {
   card.addEventListener('click', function(e) {
     const r = document.createElement('div');
